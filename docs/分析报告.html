@@ -1,0 +1,147 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>抖音爆款文案分类器 · 分析报告</title>
+<style>
+:root{--bg:#ffffff;--sub:#f7f7f5;--line:#e5e4df;--txt:#2c2c2a;--mut:#6b6a65;--blue:#185FA5;--red:#C0392B;--teal:#1D9E75}
+*{box-sizing:border-box}body{margin:0;background:var(--sub);color:var(--txt);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7;font-size:14px}
+.wrap{max-width:920px;margin:0 auto;padding:32px 28px 60px}
+h1{font-size:24px;font-weight:600;margin:0 0 6px}h2{font-size:17px;font-weight:600;margin:32px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.sub{color:var(--mut);font-size:13px;margin-bottom:24px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:20px 24px;margin-bottom:16px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.metric{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.metric .l{color:var(--mut);font-size:12px}.metric .v{font-size:24px;font-weight:600;margin-top:4px}
+.bar-row{display:grid;grid-template-columns:230px 1fr 56px;gap:12px;align-items:center;margin:7px 0;font-size:13px}
+.bar-label{color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-label .code{color:var(--mut);font-size:11px;margin-left:6px;font-family:monospace}
+.bar-track{background:#eeede9;height:14px;border-radius:7px;overflow:hidden}
+.bar-fill{height:100%;border-radius:7px;background:#888780}
+.bar-val{text-align:right;font-variant-numeric:tabular-nums;color:var(--mut)}
+.bar-val.pos{color:var(--red)}.bar-val.neg{color:var(--teal)}
+table{border-collapse:collapse;width:auto;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--line);padding:7px 16px;text-align:center}th{background:var(--sub);font-weight:500}
+.case{border-left:3px solid var(--line);padding:8px 0 8px 14px;margin:12px 0}
+.case.hot{border-color:var(--red)}.case.cold{border-color:var(--teal)}
+.case-head{display:flex;justify-content:space-between;gap:12px;font-size:12px;margin-bottom:4px}
+.who{font-weight:600}.nums{color:var(--mut)}
+.case-text{color:#3a3a38;font-size:13px}
+.note{background:#fbf8ef;border:1px solid #f0e2b8;border-radius:10px;padding:14px 18px;font-size:13px}
+ul{margin:8px 0;padding-left:20px}li{margin:6px 0}
+.tag{display:inline-block;background:var(--sub);border:1px solid var(--line);border-radius:6px;padding:2px 8px;font-size:12px;color:var(--mut);margin-right:6px}
+</style></head><body><div class="wrap">
+<h1>抖音爆款文案分类器 · 分析报告</h1>
+<div class="sub">数据来源：ego lite 采集真实抖音作品 · 按账号分组 5 折交叉验证 · 生成于 2026-12-23</div>
+
+<div class="metrics">
+<div class="metric"><div class="l">真实样本</div><div class="v">889</div></div>
+<div class="metric"><div class="l">覆盖博主</div><div class="v">20</div></div>
+<div class="metric"><div class="l">最优模型 QWK</div><div class="v" style="color:var(--blue)">0.202</div></div>
+<div class="metric"><div class="l">多数类基线</div><div class="v">0.000</div></div>
+</div>
+
+<h2>一、标签怎么造：不是绝对播放量，是「账号内相对超额表现」</h2>
+<div class="card">
+<p>每条视频的点赞/评论/收藏/转发，先除以<strong>该账号近 20 条的中位数</strong>消掉粉丝量级，再按 0.4/0.25/0.25/0.1 加权合成综合分，最后按分位数切成三档：</p>
+<p><span class="tag">爆 = 前 30% (≥ 2.09倍)</span><span class="tag">平 = 中间 40%</span><span class="tag">冷 = 后 30% (≤ 0.59倍)</span></p>
+<p style="color:var(--mut);font-size:13px">标签分布：爆 267 · 平 355 · 冷 267。这样「小号的爆款」和「大号的爆款」才站在同一条起跑线上。</p>
+</div>
+
+<h2>二、哪个方案最有效：账号内相对化 > 堆词</h2>
+<div class="card">
+<p style="margin-top:0">横轴为二次加权 Kappa（QWK，0=随机，1=完美）。<strong>「账号内相对特征 + 逻辑回归」最优</strong>；纯 TF-IDF 词袋几乎无效。</p>
+<div class="bar-row"><div class="bar-label">0 多数类基线</div>
+    <div class="bar-track"><div class="bar-fill" style="width:2.0%"></div></div>
+    <div class="bar-val">0.000</div></div><div class="bar-row"><div class="bar-label">1 表层绝对·LogReg</div>
+    <div class="bar-track"><div class="bar-fill" style="width:68.7%"></div></div>
+    <div class="bar-val">0.139</div></div><div class="bar-row"><div class="bar-label">1 表层绝对·RF</div>
+    <div class="bar-track"><div class="bar-fill" style="width:63.3%"></div></div>
+    <div class="bar-val">0.128</div></div><div class="bar-row"><div class="bar-label">2 账号内相对·LogReg</div>
+    <div class="bar-track"><div class="bar-fill" style='background:#185FA5' style="width:100.0%"></div></div>
+    <div class="bar-val">0.202</div></div><div class="bar-row"><div class="bar-label">2 账号内相对·RF</div>
+    <div class="bar-track"><div class="bar-fill" style="width:83.3%"></div></div>
+    <div class="bar-val">0.168</div></div><div class="bar-row"><div class="bar-label">3 TF-IDF·LogReg</div>
+    <div class="bar-track"><div class="bar-fill" style="width:9.0%"></div></div>
+    <div class="bar-val">0.018</div></div><div class="bar-row"><div class="bar-label">3 TF-IDF·平衡LogReg</div>
+    <div class="bar-track"><div class="bar-fill" style="width:8.9%"></div></div>
+    <div class="bar-val">0.018</div></div><div class="bar-row"><div class="bar-label">4 相对特征+TFIDF·LogReg</div>
+    <div class="bar-track"><div class="bar-fill" style="width:81.0%"></div></div>
+    <div class="bar-val">0.163</div></div><div class="bar-row"><div class="bar-label">5 相对+时间控制·LogReg</div>
+    <div class="bar-track"><div class="bar-fill" style="width:91.4%"></div></div>
+    <div class="bar-val">0.184</div></div>
+</div>
+
+<h2>三、哪些文案写法与「爆」更相关（最优模型系数）</h2>
+<div class="card">
+<p style="margin-top:0"><span style="color:var(--red)">■ 红色 = 正相关</span>　<span style="color:var(--teal)">■ 绿色 = 负相关</span>　（均为相对该账号自身均值的方向）</p>
+<div class="bar-row"><div class="bar-label">文案字数（相对账号均值）<span class="code">char_len</span></div>
+    <div class="bar-track"><div class="bar-fill" style="width:100.0%;background:#C0392B"></div></div>
+    <div class="bar-val pos">+0.223</div></div><div class="bar-row"><div class="bar-label">emoji 数<span class="code">emoji_cnt</span></div>
+    <div class="bar-track"><div class="bar-fill" style="width:98.7%;background:#1D9E75"></div></div>
+    <div class="bar-val neg">-0.220</div></div><div class="bar-row"><div class="bar-label">首句带数字<span class="code">has_number_hook</span></div>
+    <div class="bar-track"><div class="bar-fill" style="width:92.4%;background:#C0392B"></div></div>
+    <div class="bar-val pos">+0.206</div></div><div class="bar-row"><div class="bar-label">句子数<span class="code">sentence_cnt</span></div>
+    <div class="bar-track"><div class="bar-fill" style="width:60.5%;background:#1D9E75"></div></div>
+    <div class="bar-val neg">-0.135</div></div><div class="bar-row"><div class="bar-label">用「你/大家」<span class="code">second_person</span></div>
+    <div class="bar-track"><div class="bar-fill" style="width:54.3%;background:#C0392B"></div></div>
+    <div class="bar-val pos">+0.121</div></div><div class="bar-row"><div class="bar-label">叙事标记（那天/有一次）<span class="code">narrative_marker</span></div>
+    <div class="bar-track"><div class="bar-fill" style="width:37.2%;background:#C0392B"></div></div>
+    <div class="bar-val pos">+0.083</div></div><div class="bar-row"><div class="bar-label">大写字母比例<span class="code">upper_ratio</span></div>
+    <div class="bar-track"><div class="bar-fill" style="width:22.9%;background:#C0392B"></div></div>
+    <div class="bar-val pos">+0.051</div></div><div class="bar-row"><div class="bar-label">清单结构（第一第二/三个）<span class="code">has_list</span></div>
+    <div class="bar-track"><div class="bar-fill" style="width:21.5%;background:#C0392B"></div></div>
+    <div class="bar-val pos">+0.048</div></div><div class="bar-row"><div class="bar-label">数字个数<span class="code">digit_cnt</span></div>
+    <div class="bar-track"><div class="bar-fill" style="width:19.7%;background:#1D9E75"></div></div>
+    <div class="bar-val neg">-0.044</div></div><div class="bar-row"><div class="bar-label">含行动号召（关注/评论）<span class="code">has_cta</span></div>
+    <div class="bar-track"><div class="bar-fill" style="width:19.3%;background:#C0392B"></div></div>
+    <div class="bar-val pos">+0.043</div></div><div class="bar-row"><div class="bar-label">平均句长<span class="code">avg_sent_len</span></div>
+    <div class="bar-track"><div class="bar-fill" style="width:17.9%;background:#1D9E75"></div></div>
+    <div class="bar-val neg">-0.040</div></div><div class="bar-row"><div class="bar-label">含 @<span class="code">has_at</span></div>
+    <div class="bar-track"><div class="bar-fill" style="width:15.2%;background:#C0392B"></div></div>
+    <div class="bar-val pos">+0.034</div></div>
+<p style="color:var(--mut);font-size:12px;margin-bottom:0">注意：这是<strong>相关</strong>不是因果；系数受本次 20 个账号样本构成影响，换一批账号方向可能变化。</p>
+</div>
+
+<h2>四、模型混淆矩阵（按账号分组预测）</h2>
+<div class="card">
+<table><tr><th>真实 \ 预测</th><th>冷</th><th>平</th><th>爆</th></tr><tr><th>冷</th><td>90</td><td>134</td><td>43</td></tr><tr><th>平</th><td>65</td><td>210</td><td>80</td></tr><tr><th>爆</th><td>37</td><td>146</td><td>84</td></tr></table>
+<p style="color:var(--mut);font-size:12px;margin-bottom:0">对角线弱、大量落在中间「平」档——说明表层特征难以把爆款和冷淡区分开，这正是本次分析最关键的发现。</p>
+</div>
+
+<h2>五、真实文案案例对照</h2>
+<div class="card"><strong style="color:var(--red)">高爆文案（相对本账号显著超额）</strong><div class="case">
+          <div class="case-head"><span class="who">晚风心里吹</span>
+          <span class="nums">赞 279,247 · 评 31,272 · 藏 144,579 · 转 82,408</span></div>
+          <div class="case-text">经典网络歌曲大合集#爱情买卖 #等一分钟 #丁香花 #爱死了昨天 #老人与海</div></div><div class="case">
+          <div class="case-head"><span class="who">ANR4N</span>
+          <span class="nums">赞 1,137,149 · 评 6,388 · 藏 586,763 · 转 165,428</span></div>
+          <div class="case-text">🌇75分钟超长R&amp;B合集｜夏日黄昏时刻开车播放有感觉吗？ 当太阳慢慢落下，城市开始亮灯。 希望这75分钟，能陪你度过一个舒服的傍晚🌅 #音乐种草计划  #heatwaves #rnb  #takeabow #抖音有dj</div></div><div class="case">
+          <div class="case-head"><span class="who">南方晴</span>
+          <span class="nums">赞 73,424 · 评 9,520 · 藏 5,226 · 转 164,294</span></div>
+          <div class="case-text">这是不是你兄弟打瓦的样子，评论不评论的都能获得幸福 #熊大熊二光头强 #我在抖音看动漫 #下饭剧 #动漫解说 #熊出没</div></div><div class="case">
+          <div class="case-head"><span class="who">晚风心里吹</span>
+          <span class="nums">赞 497,729 · 评 5,237 · 藏 335,019 · 转 41,130</span></div>
+          <div class="case-text">古风dj大合集，一次听够（1-50）#青衣 #春庭雪 #古风dj #探故知 #难却</div></div></div>
+<div class="card"><strong style="color:var(--teal)">低表现文案（相对本账号偏冷）</strong><div class="case">
+          <div class="case-head"><span class="who">Michael大麦哥</span>
+          <span class="nums">赞 452 · 评 49 · 藏 21 · 转 13</span></div>
+          <div class="case-text">Rapha｜Factor 去年年底为Rapha上海开业拍的影片 #Rapha #骑行跟拍 #骑行 #骑行vlog #跟拍</div></div><div class="case">
+          <div class="case-head"><span class="who">Michael大麦哥</span>
+          <span class="nums">赞 568 · 评 49 · 藏 31 · 转 18</span></div>
+          <div class="case-text">MAAP｜Love Is Everything 上周末给MAAP拍的片子🎬 #骑行随拍 #公路车骑行 #MAAP #创意短片 #骑行</div></div><div class="case">
+          <div class="case-head"><span class="who">Michael大麦哥</span>
+          <span class="nums">赞 1,009 · 评 77 · 藏 113 · 转 52</span></div>
+          <div class="case-text">慎入｜16分钟流水账 毕业了20年之后，我又回来上学了🎒 #日常vlog #旅行vlog #第一人称视角 #生活碎片 #海外生活</div></div><div class="case">
+          <div class="case-head"><span class="who">Michael大麦哥</span>
+          <span class="nums">赞 1,105 · 评 82 · 藏 332 · 转 73</span></div>
+          <div class="case-text">如何简单做出“电影感”？ #电影调色 #调色 #电影感 #电影感短视频 #胶片感</div></div></div>
+
+<h2>六、结论与下一步</h2>
+<div class="note">
+<strong>核心结论：</strong>仅靠文案的表层写法（字数、标点、钩子、人称），对「是否爆款」的解释力有限（QWK ≈ 0.20，准确率 43% vs 基线 40%）。这印证了最初的判断——<strong>播放/互动是整条视频的结果</strong>，选题、封面、剪辑、配乐、发布时间、账号权重、投流、热点时机都在共同作用，文案只是其中之一。
+<ul>
+<li><strong>方法论上做对了一件事</strong>：把标签和特征都改成「账号内相对」后，信号明显提升（0.139 → 0.202），证明归一化方向正确。</li>
+<li><strong>想再提升，得补数据维度</strong>：① 抓封面/标题与话题标签；② 加入选题/领域分类；③ 用大模型给「情绪强度、冲突性、实用性、具体性」打语义分；④ 扩大到 50+ 账号、2000+ 条。</li>
+<li><strong>给写文案的实在建议</strong>：本次数据里「相对账号更长、首句带数字、用第二人称、带叙事标记」与超额表现正相关，但别当成公式——它们只是弱相关，真正决定爆款的是选题与内容本身。</li>
+</ul>
+</div>
+</div></body></html>

@@ -1,0 +1,106 @@
+{
+  "n_samples": 889,
+  "n_authors": 20,
+  "n_splits": 5,
+  "label_counts": {
+    "平": 355,
+    "爆": 267,
+    "冷": 267
+  },
+  "metrics": {
+    "dummy_major": {
+      "accuracy": 0.3993,
+      "macro_f1": 0.1902,
+      "qwk": 0.0
+    },
+    "logreg": {
+      "accuracy": 0.4083,
+      "macro_f1": 0.3828,
+      "qwk": 0.1385
+    },
+    "rf": {
+      "accuracy": 0.4184,
+      "macro_f1": 0.4066,
+      "qwk": 0.1276
+    }
+  },
+  "rf_confusion_matrix_fullfit": [
+    [
+      134,
+      109,
+      24
+    ],
+    [
+      64,
+      240,
+      51
+    ],
+    [
+      41,
+      96,
+      130
+    ]
+  ],
+  "top_features": [
+    {
+      "feature": "char_len",
+      "importance": 0.2123
+    },
+    {
+      "feature": "avg_sent_len",
+      "importance": 0.1445
+    },
+    {
+      "feature": "first_sent_len",
+      "importance": 0.1419
+    },
+    {
+      "feature": "upper_ratio",
+      "importance": 0.1226
+    },
+    {
+      "feature": "digit_cnt",
+      "importance": 0.0825
+    },
+    {
+      "feature": "sentence_cnt",
+      "importance": 0.0655
+    },
+    {
+      "feature": "has_number_hook",
+      "importance": 0.0455
+    },
+    {
+      "feature": "emoji_cnt",
+      "importance": 0.0305
+    },
+    {
+      "feature": "second_person",
+      "importance": 0.0293
+    },
+    {
+      "feature": "has_cta",
+      "importance": 0.0224
+    },
+    {
+      "feature": "has_list",
+      "importance": 0.0224
+    },
+    {
+      "feature": "first_person",
+      "importance": 0.0191
+    },
+    {
+      "feature": "has_question",
+      "importance": 0.018
+    },
+    {
+      "feature": "narrative_marker",
+      "importance": 0.014
+    },
+    {
+      "feature": "has_exclaim",
+      "importance": 0.0101
+    }
+  ]
+}

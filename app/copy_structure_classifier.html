@@ -1,0 +1,234 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>视频文案结构推荐与分类器</title>
+<style>
+:root{--bg:#fff;--sub:#f7f7f5;--line:#e5e4df;--txt:#2c2c2a;--mut:#6b6a65;--blue:#185FA5;--blue-l:#E6F1FB;--red:#C0392B;--red-l:#FCEBEB;--teal:#0F6E56;--teal-l:#E1F5EE;--amber:#BA7517;--amber-l:#FAEEDA}
+*{box-sizing:border-box}body{margin:0;background:var(--sub);color:var(--txt);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.6}
+.wrap{max-width:1080px;margin:0 auto;padding:26px 22px 60px}
+h1{font-size:22px;font-weight:600;margin:0 0 4px}.sub{color:var(--mut);font-size:13px;margin-bottom:18px}
+.tabs{display:flex;gap:8px;margin-bottom:18px;border-bottom:1px solid var(--line);padding-bottom:0}
+.tab{background:none;border:none;border-bottom:2px solid transparent;padding:8px 16px;font-size:14px;color:var(--mut);cursor:pointer;font-family:inherit}
+.tab.on{color:var(--blue);border-bottom-color:var(--blue);font-weight:600}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:20px 22px;margin-bottom:16px}
+label{display:block;font-size:13px;font-weight:500;margin:6px 0 8px}
+select,textarea{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:8px;font-family:inherit;font-size:14px;background:#fff;outline:none}
+textarea{min-height:130px;resize:vertical}
+select:focus,textarea:focus{border-color:var(--blue)}
+.btn{background:var(--blue);color:#fff;border:none;border-radius:8px;padding:10px 22px;font-size:14px;font-weight:500;cursor:pointer;margin-top:12px}
+.btn:hover{opacity:.9}.btn.ghost{background:var(--sub);color:var(--txt);border:1px solid var(--line);padding:6px 12px;font-size:12px;margin:0 6px 6px 0}
+.badge{display:inline-block;padding:3px 10px;border-radius:6px;font-size:12px;font-weight:500;margin-right:6px}
+.b-main{background:var(--blue-l);color:var(--blue)}.b-sub{background:var(--sub);color:var(--mut);border:1px solid var(--line)}
+.b-fit{background:var(--teal-l);color:var(--teal)}.b-mid{background:var(--amber-l);color:var(--amber)}.b-bad{background:var(--red-l);color:var(--red)}
+.sec-title{font-size:13px;font-weight:600;color:var(--txt);margin:16px 0 8px}
+.sec-title .hint{font-weight:400;color:var(--mut)}
+.chips span{display:inline-block;background:var(--sub);border:1px solid var(--line);border-radius:6px;padding:2px 8px;font-size:12px;color:var(--txt);margin:0 5px 5px 0}
+.metric-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
+.metric{background:var(--sub);border-radius:8px;padding:10px 12px}.metric .l{font-size:11px;color:var(--mut)}.metric .v{font-size:20px;font-weight:600;margin-top:2px}
+.rec{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:10px 0;background:var(--bg)}
+.rec.top{border-color:var(--teal);background:var(--teal-l)}
+.rec-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.rec-code{font-weight:600;font-size:15px}.rec-stat{font-size:12px;color:var(--mut)}
+.rec-ex{background:var(--sub);border-radius:6px;padding:8px 10px;font-size:12px;color:var(--txt);margin-top:8px;border-left:3px solid var(--blue)}
+.rec-ex .who{color:var(--mut);font-size:11px;margin-top:4px}
+.bar-row{display:grid;grid-template-columns:150px 1fr 96px;gap:8px;align-items:center;margin:5px 0;font-size:12px}
+.bar-track{background:#eeede9;height:12px;border-radius:6px;overflow:hidden}.bar-fill{height:100%;border-radius:6px;background:var(--blue)}
+.bar-val{text-align:right;color:var(--mut);font-variant-numeric:tabular-nums}
+.advice{background:var(--blue-l);border-radius:8px;padding:12px 14px;font-size:13px;margin-top:10px}
+.advice b{color:var(--blue)}.note{font-size:12px;color:var(--mut);margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.empty{color:var(--mut);font-size:13px;padding:30px 0;text-align:center}
+.legend{font-size:12px;color:var(--mut);margin-top:6px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.hide{display:none}
+.vt-pills{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.vt-pill{border:1px solid var(--line);background:var(--bg);border-radius:20px;padding:6px 14px;font-size:13px;cursor:pointer;font-family:inherit;color:var(--txt)}
+.vt-pill.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+</style></head><body><div class="wrap">
+<h1>视频文案结构推荐与分类器</h1>
+<div class="sub">基于 <span id="meta"></span> 真实抖音数据统计 · 覆盖全部 9 类视频 · 结构由可解释规则判定</div>
+<div class="tabs">
+  <button class="tab on" onclick="switchTab(0)">① 我的视频适合哪种文案</button>
+  <button class="tab" onclick="switchTab(1)">② 贴一段文案，帮我判结构</button>
+</div>
+
+<!-- 模式1：按视频类型推荐文案结构 -->
+<div id="tab0">
+  <div class="card">
+    <label>选你的视频属于哪一类（点一下即可切换）</label>
+    <div class="vt-pills" id="vtPills"></div>
+  </div>
+  <div class="card" id="recResult"></div>
+</div>
+
+<!-- 模式2：贴文案判结构 -->
+<div id="tab1" class="hide">
+  <div class="grid">
+    <div class="card">
+      <label>1. 粘贴文案</label>
+      <textarea id="caption" placeholder="把视频的标题/描述文案粘贴到这里…"></textarea>
+      <label>2. 选择这条视频的类型</label>
+      <select id="vtype"></select>
+      <button class="btn" onclick="analyze()">分析这条文案</button>
+      <div class="examples" style="margin-top:14px"><div style="font-size:12px;color:var(--mut);margin-bottom:6px">试试示例：</div><div id="exbtns"></div></div>
+    </div>
+    <div class="card" id="result"><div class="empty">左侧输入文案后点「分析」<br>这里会显示结构类别、适配结论与改写建议</div></div>
+  </div>
+</div>
+</div>
+<script>
+const D = {"struct_names": {"A": "悬念/提问钩子", "B": "清单/干货", "C": "故事/叙事", "D": "观点/反差/争议", "E": "情绪/共鸣/金句", "F": "互动/号召"}, "struct_rules": {"A": [["问号", "[?？]", 1.0, false], ["疑问词", "(为什么|怎么|如何|是不是|有没有|难道|你知道|你觉得|猜猜|凭什么|谁能|到底)", 1.2, true], ["悬念/警示", "(千万别|没想到|竟然|居然|慎用|别错过|最后|真相|结果)", 0.9, true]], "B": [["数字编号", "(^|\\s)[1-9９][.、)）]|第一|第二|第三|其一|其二", 1.4, false], ["数量词", "(\\d+\\s*(个|种|条|招|步|点|件|句|招|方法|技巧))|(三|四|五|六|七|八)\\s*(个|种|条|招|步)", 1.2, false], ["干货词", "(方法|技巧|步骤|清单|盘点|教程|攻略|建议|必看|收藏|干货|教你|指南)", 1.0, false]], "C": [["时间线", "(那天|有一次|小时候|后来|当时|记得|那年|从此|直到|这些年|至今|从小到大)", 1.2, false], ["人物叙事", "(我妈|妈妈|爸爸|父亲|母亲|家人|哥哥|姐姐|爷爷|奶奶|他/她|朋友|老师)", 0.9, false], ["第一人称", "(我|我们|自己|亲身)", 0.6, false]], "D": [["否定常识", "(别再|不要|其实|不是.{0,10}而是|并不是|真相是|误区|错了|我劝你|劝你别|根本不)", 1.3, true], ["转折反差", "(但是|却|反而|然而|没想到|可事实上)", 0.8, false], ["站队断言", "(我认|我认为|说句实话|说真的|老实说|必须|一定要|绝对)", 0.7, false]], "E": [["抒情祝愿", "(愿你|愿|祝|岁岁|平安|喜乐|慢慢|温柔|陪伴|珍惜|安康|顺遂|福寿|无病无灾)", 1.3, false], ["情感价值", "(爱|人生|岁月|时光|心里|温暖|幸福|感动|治愈|深情|牵挂|感恩|亏欠|遗憾)", 0.9, false], ["金句口吻", "(这辈子|余生|往后|只愿|其实就|便是|才是)", 0.7, false]], "F": [["互动引导", "(评论区|评论|留言|打卡|扣\\s*[1一]|说说|告诉我|你呢|同意吗|赞成吗|怎么看|打在公屏)", 1.4, false], ["关注号召", "(关注我|点个关注|点赞|收藏|转发|分享给|双击|加个关注|主页)", 1.0, false]]}, "video_types": ["音乐", "动漫动画", "影视解说", "情感故事", "生活vlog", "户外运动", "知识成长", "文旅民族", "其他"], "matrix": {"音乐": {"A": {"n": 36, "median": 0.797, "hot_rate": 0.417, "enough": true}, "B": {"n": 3, "median": 2.487, "hot_rate": 0.667, "enough": false}, "C": {"n": 16, "median": 1.138, "hot_rate": 0.438, "enough": true}, "D": {"n": 2, "median": 55.722, "hot_rate": 0.5, "enough": false}, "E": {"n": 22, "median": 1.766, "hot_rate": 0.545, "enough": true}, "F": {"n": 1, "median": 16.08, "hot_rate": 1.0, "enough": false}, "N": {"n": 72, "median": 0.878, "hot_rate": 0.292, "enough": true}}, "动漫动画": {"A": {"n": 28, "median": 1.023, "hot_rate": 0.393, "enough": true}, "B": {"n": 19, "median": 1.122, "hot_rate": 0.474, "enough": true}, "C": {"n": 62, "median": 0.932, "hot_rate": 0.371, "enough": true}, "D": {"n": 7, "median": 2.366, "hot_rate": 0.571, "enough": false}, "E": {"n": 8, "median": 0.268, "hot_rate": 0.125, "enough": true}, "F": {"n": 9, "median": 0.731, "hot_rate": 0.333, "enough": true}, "N": {"n": 73, "median": 1.013, "hot_rate": 0.37, "enough": true}}, "影视解说": {"A": {"n": 9, "median": 0.806, "hot_rate": 0.111, "enough": true}, "B": {"n": 57, "median": 1.0, "hot_rate": 0.386, "enough": true}, "C": {"n": 15, "median": 0.617, "hot_rate": 0.2, "enough": true}, "D": {"n": 4, "median": 2.799, "hot_rate": 0.75, "enough": false}, "E": {"n": 22, "median": 1.828, "hot_rate": 0.5, "enough": true}, "F": {"n": 0, "median": null, "hot_rate": null, "enough": false}, "N": {"n": 43, "median": 0.709, "hot_rate": 0.233, "enough": true}}, "情感故事": {"A": {"n": 10, "median": 2.803, "hot_rate": 0.6, "enough": true}, "B": {"n": 11, "median": 0.551, "hot_rate": 0.273, "enough": true}, "C": {"n": 27, "median": 0.715, "hot_rate": 0.37, "enough": true}, "D": {"n": 3, "median": 3.83, "hot_rate": 0.667, "enough": false}, "E": {"n": 4, "median": 0.767, "hot_rate": 0.25, "enough": false}, "F": {"n": 1, "median": 20.069, "hot_rate": 1.0, "enough": false}, "N": {"n": 30, "median": 0.938, "hot_rate": 0.267, "enough": true}}, "生活vlog": {"A": {"n": 8, "median": 0.929, "hot_rate": 0.375, "enough": true}, "B": {"n": 8, "median": 4.833, "hot_rate": 0.625, "enough": true}, "C": {"n": 42, "median": 1.125, "hot_rate": 0.286, "enough": true}, "D": {"n": 1, "median": 0.305, "hot_rate": 0.0, "enough": false}, "E": {"n": 21, "median": 1.103, "hot_rate": 0.429, "enough": true}, "F": {"n": 1, "median": 0.43, "hot_rate": 0.0, "enough": false}, "N": {"n": 29, "median": 0.945, "hot_rate": 0.138, "enough": true}}, "户外运动": {"A": {"n": 44, "median": 0.96, "hot_rate": 0.295, "enough": true}, "B": {"n": 15, "median": 0.609, "hot_rate": 0.267, "enough": true}, "C": {"n": 25, "median": 0.722, "hot_rate": 0.32, "enough": true}, "D": {"n": 1, "median": 1.251, "hot_rate": 0.0, "enough": false}, "E": {"n": 16, "median": 0.802, "hot_rate": 0.125, "enough": true}, "F": {"n": 1, "median": 15.937, "hot_rate": 1.0, "enough": false}, "N": {"n": 83, "median": 1.234, "hot_rate": 0.398, "enough": true}}, "知识成长": {"A": {"n": 226, "median": 0.973, "hot_rate": 0.301, "enough": true}, "B": {"n": 98, "median": 1.06, "hot_rate": 0.306, "enough": true}, "C": {"n": 68, "median": 1.008, "hot_rate": 0.25, "enough": true}, "D": {"n": 36, "median": 0.999, "hot_rate": 0.278, "enough": true}, "E": {"n": 43, "median": 1.0, "hot_rate": 0.233, "enough": true}, "F": {"n": 18, "median": 0.718, "hot_rate": 0.222, "enough": true}, "N": {"n": 254, "median": 1.0, "hot_rate": 0.291, "enough": true}}, "文旅民族": {"A": {"n": 51, "median": 1.0, "hot_rate": 0.314, "enough": true}, "B": {"n": 38, "median": 0.99, "hot_rate": 0.368, "enough": true}, "C": {"n": 125, "median": 1.043, "hot_rate": 0.36, "enough": true}, "D": {"n": 7, "median": 1.15, "hot_rate": 0.286, "enough": false}, "E": {"n": 128, "median": 1.047, "hot_rate": 0.25, "enough": true}, "F": {"n": 14, "median": 0.97, "hot_rate": 0.357, "enough": true}, "N": {"n": 362, "median": 0.974, "hot_rate": 0.293, "enough": true}}, "其他": {"A": {"n": 158, "median": 1.0, "hot_rate": 0.247, "enough": true}, "B": {"n": 52, "median": 0.927, "hot_rate": 0.192, "enough": true}, "C": {"n": 76, "median": 1.06, "hot_rate": 0.342, "enough": true}, "D": {"n": 9, "median": 1.263, "hot_rate": 0.333, "enough": true}, "E": {"n": 142, "median": 1.0, "hot_rate": 0.246, "enough": true}, "F": {"n": 21, "median": 0.976, "hot_rate": 0.095, "enough": true}, "N": {"n": 306, "median": 1.0, "hot_rate": 0.252, "enough": true}}}, "overall": {"A": {"n": 570, "median": 0.995, "hot_rate": 0.302, "enough": true}, "B": {"n": 301, "median": 1.0, "hot_rate": 0.329, "enough": true}, "C": {"n": 456, "median": 1.0, "hot_rate": 0.331, "enough": true}, "D": {"n": 70, "median": 1.152, "hot_rate": 0.357, "enough": true}, "E": {"n": 406, "median": 1.0, "hot_rate": 0.278, "enough": true}, "F": {"n": 66, "median": 0.837, "hot_rate": 0.258, "enough": true}, "N": {"n": 1252, "median": 1.0, "hot_rate": 0.288, "enough": true}}, "n_samples": 3121, "n_authors": 88, "type_dist": {"音乐": 152, "动漫动画": 206, "影视解说": 150, "情感故事": 86, "生活vlog": 110, "户外运动": 185, "知识成长": 743, "文旅民族": 725, "其他": 764}, "examples": {"其他": {"A": {"cap": "没想到小猫咪有两副面孔 尽如此双标", "author": "萌宠日常🐾", "digg": 4401}, "B": {"cap": "坐了四个多小高铁 师傅请我们一大帮人来珲春吃海鲜啦", "author": "哈尔滨旮旯胡同的美食", "digg": 29026}, "C": {"cap": "米其林5688铁板烧套餐，包含神户牛肉，视觉与味觉双重享受", "author": "杰诺探美食", "digg": 74088}, "D": {"cap": "猫好，但是人坏", "author": "萌宠日常🐾", "digg": 1527}, "E": {"cap": "狸花局！ 想看看你的狸花！", "author": "萌宠日常", "digg": 97}, "F": {"cap": "哈尔滨天天排队的烧烤 @大双喜牛肉串店-全国总店", "author": "哈尔滨旮旯胡同的美食", "digg": 10683}, "N": {"cap": "吃剩的烧烤 回收后再上桌 被现场抓包 还不承认", "author": "灰鸽子（美食排雷保护我方输出）", "digg": 70951}}, "动漫动画": {"A": {"cap": "香狗熊竟然还有专属保护日？熊出没第一赛季还是太超标了", "author": "南方晴", "digg": 12279}, "B": {"cap": "不是今晚 2点吗？", "author": "YYYang（动漫剧场）", "digg": 224216}, "C": {"cap": "喜洋洋与灰太狼", "author": "南方晴", "digg": 15186}, "D": {"cap": "其实炒菌子配米饭，比肉好吃~", "author": "YYYang（动漫剧场）", "digg": 121984}, "E": {"cap": "这才是真正的熊大快跑 @DOU+小助手", "author": "南方晴", "digg": 6056}, "F": {"cap": "熊大的名场面，点赞评论的再长5cm @DOU+小助手", "author": "南方晴", "digg": 1384}, "N": {"cap": "你烧鸡，你还给鸡整个坟~人挺好", "author": "YYYang（动漫剧场）", "digg": 215101}}, "影视解说": {"A": {"cap": "你有没有被真话骗到过？最难察觉的作恶手段，叫做真诚！ 新开播悬疑犯罪剧！@电视剧谷雨（谷东酷酷爽看", "author": "小岛电影", "digg": 231756}, "B": {"cap": "《扬名立万》系列解说第一集，21年的黑马电影，一群小人物的电影梦", "author": "胖哥说剧", "digg": 75061}, "C": {"cap": "新开播国产罪案剧！富二代突然发现爸爸很脏，系列旧案开始翻涌！", "author": "小岛电影", "digg": 1267540}, "D": {"cap": "新开播国产悬疑剧太顶了，女孩嫁入豪门却发现老公不干净！", "author": "小岛电影", "digg": 204202}, "E": {"cap": "《飞驰人生3》系列解说第三集，张弛得知事情真相，压上全部家底誓要讨回公道，叶经理正式入伙", "author": "胖哥说剧", "digg": 116543}, "N": {"cap": "万字精讲《共同警备区》民族裂缝里，人性的反抗与挣扎", "author": "图图说影", "digg": 274995}}, "情感故事": {"A": {"cap": "经典童话故事《三只小猪》下篇，大灰狼来了，小猪怎么办呢 大灰狼听说了森林里来了三只小猪，于是开始打起三只小猪主意", "author": "小花猪睡前故事🌸📖", "digg": 20445}, "B": {"cap": "第一集，听说嫁给太监不用生孩子，我果断的嫁了过去", "author": "那年夏天丶", "digg": 31474}, "C": {"cap": "童话故事《小猫钓鱼》，教孩子学会耐心 小猫钓鱼总分心，钓不到鱼，后面听妈妈的话，钓到大鱼了", "author": "小花猪睡前故事🌸📖", "digg": 16020}, "D": {"cap": "经典童话故事《丑小鸭》02:全新动画片 丑小鸭来到养鸡场，但却受到欺负", "author": "小花猪睡前故事🌸📖", "digg": 16123}, "E": {"cap": "经典童话故事《龟兔赛跑》下篇，新动画片 绘本故事，小兔子终于睡醒，发现小乌龟快到山顶", "author": "小花猪睡前故事🌸📖", "digg": 2932}, "N": {"cap": "蹲坑纯享版 1-9集", "author": "那年夏天丶", "digg": 30776}}, "户外运动": {"A": {"cap": "全世界最宜居城市，在这里生活有多爽?!", "author": "十七岁天才中单", "digg": 392859}, "B": {"cap": "第一次坐豪华公务舱，沉浸式回国", "author": "十七岁天才中单", "digg": 544927}, "C": {"cap": "县城，土地，农村，我看见了河南普通人的生活", "author": "十七岁天才中单", "digg": 449399}, "D": {"cap": "来德国，一定要来一次科隆", "author": "十七岁天才中单", "digg": 187681}, "E": {"cap": "暴雪生存8天 | 搭建深雪中的温暖庇护所", "author": "이荒野", "digg": 1003}, "F": {"cap": "印度洋深海挑战巨物，马林，金枪，旗鱼。 马尔代夫，印度洋为期八天八夜的深海巨物挑战，目标鱼全部拿下，马林，金枪，旗鱼，还有什么是天花板请告诉我？", "author": "强强环球寻钓记", "digg": 25911}, "N": {"cap": "在极端气温下避难所求生 | 有史以来最猛烈大暴雪｜超长完整版", "author": "이荒野", "digg": 761}}, "文旅民族": {"A": {"cap": "倘若十年前的你看到现在的西藏，你会对它说什么？", "author": "西藏文旅", "digg": 2392}, "B": {"cap": "第二十三集｜程氏八卦掌八八六十四掌分解教", "author": "李福克老师说古文化", "digg": 3715}, "C": {"cap": "挑战舞王～为我投票～", "author": "非遗紫蝶", "digg": 241102}, "D": {"cap": "不要逗我笑了，这次真咽了……", "author": "非遗紫蝶", "digg": 70263}, "E": {"cap": "走进阿里小城，把时光拉长，写成动人的歌。", "author": "西藏阿里文旅", "digg": 261}, "F": {"cap": "我说点什么才能配得上一个热门呢", "author": "国潮非遗板凳龙：宗杰", "digg": 3421}, "N": {"cap": "全国少数民族参观团走进民族文化宫，“时代楷模”拉齐尼女儿：新疆自古属中华，要将戍边精神传承下去！", "author": "民族文化宫", "digg": 34510}}, "生活vlog": {"A": {"cap": "快来看看姐姐相亲相的怎么样啊啊啊啊啊", "author": "央小央", "digg": 40793}, "B": {"cap": "喜提人生中第一件藏袍上戴的饰品啦✌️", "author": "央小央", "digg": 92999}, "C": {"cap": "终于在老家建了属于自己的房子 真的很感谢亲戚朋友的一路扶持 与粉丝朋友们的支持喜欢 愿与大家一路同行 共赴未来…", "author": "央小央", "digg": 37511}, "E": {"cap": "让宝宝们担心了 今天给大家报平安啦 然后附赠一条姐姐带上我 益嘎姐和你们力量去送了一些温暖的视频哈🙏🏻🙏🏻", "author": "央小央", "digg": 33341}, "N": {"cap": "又是充满活力的一天呀", "author": "央小央", "digg": 29766}}, "知识成长": {"A": {"cap": "佳能相机如何选择", "author": "摄影干货分享", "digg": 21399}, "B": {"cap": "下雨天想要拍出好照片，一定要理解快门速度", "author": "摄影干货分享", "digg": 29626}, "C": {"cap": "一本书读懂中国政府组织结构与原理", "author": "个人成长/自媒体", "digg": 33}, "D": {"cap": "想要相机原片直出就很好看，一定要记住这几个设置", "author": "摄影干货分享", "digg": 8934}, "E": {"cap": "“年龄”竟有这么多好听的称谓！", "author": "智识科普", "digg": 187754}, "F": {"cap": "星空摄影最全教学来啦！没学会的赶紧点赞收藏起来吧！", "author": "摄影干货分享", "digg": 16172}, "N": {"cap": "一位蛋糕师 做的蛋糕太像实物 不安套路出牌", "author": "晓强学知识", "digg": 3662}}, "音乐": {"A": {"cap": "🍂天气渐渐变冷了25分钟秋季电台有感觉吗？", "author": "ANR4N", "digg": 79982}, "B": {"cap": "🇨🇳中国是全世界国家里面的第一有感觉吗？ 是中国人就可以飞 X Better off Alone X 中国第一｜ANR4N MASHUP", "author": "ANR4N", "digg": 13157}, "C": {"cap": "2026年最热粤语歌曲合集", "author": "晚风心里吹", "digg": 44173}, "D": {"cap": "用hifi音箱听《他不懂》--张杰 希望不要再有短暂出现的人打破我平静的生活！", "author": "听见", "digg": 1891}, "E": {"cap": "2026年热播emo歌曲合集", "author": "晚风心里吹", "digg": 98319}, "N": {"cap": "用hifi音箱听《不是因为寂寞才想你》--T.R.Y 所以时间的参照物到底是什么！", "author": "听见", "digg": 22478}}}};
+document.getElementById('meta').textContent = D.n_samples + ' 条 / ' + D.n_authors + ' 个博主';
+
+function switchTab(i){
+  document.querySelectorAll('.tab').forEach((b,k)=>b.classList.toggle('on',k===i));
+  document.getElementById('tab0').classList.toggle('hide',i!==0);
+  document.getElementById('tab1').classList.toggle('hide',i!==1);
+}
+
+// ---------- 结构写法要点 ----------
+const HOWTO = {
+  A:'开头抛问题、反差或悬念（"为什么…""千万别…""没想到…"），先勾住注意力再揭晓。',
+  B:'用数字分点、清单、步骤给干货（"3个方法…""第一…第二…"），信息密度高、利于收藏。',
+  C:'用时间线或第一人称讲故事（"那天我…""小时候…"），靠代入感和情绪推进。',
+  D:'亮观点、反常识、站队（"别再…了""其实不是…而是…"），自带讨论度、撬动评论转发。',
+  E:'抒情、祝愿、金句、价值表达（"愿你…""致每一个…"），走心引发共鸣传播。',
+  F:'直接引导互动（"评论区告诉我""你呢？""关注我"），拉评论与关注。',
+  N:'平实陈述，缺少明确钩子；可补一句悬念、数字或情绪句增强记忆点。'
+};
+
+// ---------- 模式1：按视频类型推荐 ----------
+let activeVt = D.video_types[0];
+document.getElementById('vtPills').innerHTML = D.video_types.map(t=>
+  '<button class="vt-pill'+(t===activeVt?' on':'')+'" data-vt="'+t+'" onclick="pickVt(\''+t+'\')">'+t+' <span style="opacity:.7;font-size:11px">'+D.type_dist[t]+'</span></button>'
+).join('');
+
+function pickVt(t){ activeVt=t; document.querySelectorAll('.vt-pill').forEach(b=>b.classList.toggle('on',b.dataset.vt===t)); renderRec(); }
+
+function renderRec(){
+  const vt=activeVt;
+  const rows=Object.keys(D.struct_names).map(c=>({c, s:(D.matrix[vt]||{})[c]||{}}))
+    .filter(x=>x.s.enough).sort((a,b)=>(b.s.median||0)-(a.s.median||0));
+  let html='<div class="sec-title">'+vt+'：各文案结构的历史表现 <span class="hint">（相对账号常态倍数，1.00×=平时水平，样本 '+D.type_dist[vt]+' 条）</span></div>';
+  if(!rows.length){ html+='<div class="empty">该类型暂无足够样本。</div>'; document.getElementById('recResult').innerHTML=html; return; }
+  // 排行条形图
+  const maxMed=Math.max(1.3,...rows.map(x=>x.s.median||0));
+  html+=rows.map(x=>{
+    const w=Math.max(4,(x.s.median||0)/maxMed*100);
+    return '<div class="bar-row"><div>'+x.c+' '+D.struct_names[x.c]+'</div>'+
+      '<div class="bar-track"><div class="bar-fill" style="width:'+w+'%"></div></div>'+
+      '<div class="bar-val">'+(x.s.median).toFixed(2)+'× / '+Math.round(x.s.hot_rate*100)+'%</div></div>';
+  }).join('');
+  html+='<div class="legend">右侧为「中位表现倍数 / 爆款率」；样本量小于 8 的组合不参与排行。</div>';
+
+  // 推荐卡片（按中位倍数排序，前 3 名；若差距很小则如实说明）
+  const top=rows.slice(0,3);
+  html+='<div class="sec-title">推荐用哪种文案结构</div>';
+  html+=top.map((x,i)=>{
+    const ex=(D.examples[vt]||{})[x.c];
+    const tag=i===0?'<span class="badge b-fit">首选推荐</span>':(i===1?'<span class="badge b-mid">次选</span>':'<span class="badge b-sub">备选</span>');
+    return '<div class="rec'+(i===0?' top':'')+'">'+
+      '<div class="rec-head"><div class="rec-code">'+tag+' '+x.c+' · '+D.struct_names[x.c]+'</div>'+
+      '<div class="rec-stat">中位 '+x.s.median.toFixed(2)+'× · 爆款率 '+Math.round(x.s.hot_rate*100)+'% · 样本 '+x.s.n+'</div></div>'+
+      '<div style="font-size:12px;color:var(--mut);margin-top:6px">'+HOWTO[x.c]+'</div>'+
+      (ex?'<div class="rec-ex">真实高表现范例：「'+ex.cap+'」<div class="who">— '+ex.author+' · 点赞 '+ex.digg.toLocaleString()+'</div></div>':'')+
+      '</div>';
+  }).join('');
+
+  // 避坑
+  const worst=rows.slice(-1)[0];
+  if(worst && rows.length>=3 && worst.s.median<0.95){
+    html+='<div class="note" style="margin-top:12px">⚠ 相对偏弱：'+worst.c+' '+D.struct_names[worst.c]+'（'+worst.s.median.toFixed(2)+'×，爆款率 '+Math.round(worst.s.hot_rate*100)+'%），这类视频下建议少用。</div>';
+  }
+  html+='<div class="note">说明：以上为真实数据的统计相关，不是因果保证；流量还受选题、封面、剪辑、配乐、发布时间、投流等共同影响。倍数在 1.00× 附近时，说明结构差异对这类视频影响不大，不必强求。</div>';
+  document.getElementById('recResult').innerHTML=html;
+}
+renderRec();
+
+// ---------- 模式2：贴文案判结构 ----------
+const sel=document.getElementById('vtype');
+D.video_types.forEach(t=>{const o=document.createElement('option');o.value=t;o.textContent=t+'（样本 '+D.type_dist[t]+'）';sel.appendChild(o);});
+const EXAMPLES=[
+  {t:'音乐·抒情金句',v:'音乐',c:'愿你历经山河，仍觉人间值得。那些走过的路、爱过的人，都会变成光，慢慢照亮往后的日子。愿岁月温柔待你，平安喜乐，岁岁无忧。'},
+  {t:'情感·悬念钩子',v:'情感故事',c:'为什么越懂事的孩子，长大后越容易受委屈？其实不是运气不好，而是从小就没学会说不。评论区聊聊，你也是这样吗？'},
+  {t:'知识·清单干货',v:'知识成长',c:'3个提高专注力的方法：第一，把手机放到另一个房间；第二，用25分钟番茄钟；第三，每天固定同一时段。收藏起来照着做！'},
+  {t:'文旅·故事叙事',v:'文旅民族',c:'一个人来到拉萨，遇到十个女生九个也是一个人。原来传说是真的，有些路，终究要自己走一遍。'}
+];
+document.getElementById('exbtns').innerHTML=EXAMPLES.map((e,i)=>'<button class="btn ghost" onclick="loadEx('+i+')">'+e.t+'</button>').join('');
+function loadEx(i){document.getElementById('caption').value=EXAMPLES[i].c;sel.value=EXAMPLES[i].v;analyze();}
+
+function classify(text){
+  text=String(text||'');
+  const first=text.split(/[。！？；\n.!?;]+/)[0];
+  const scores={},hits={};
+  for(const code in D.struct_rules){
+    let s=0,h=[];
+    for(const [fname,pat,w,firstOnly] of D.struct_rules[code]){
+      const target=firstOnly?first:text;
+      const c=(target.match(new RegExp(pat,'g'))||[]).length;
+      if(c){s+=w*Math.min(c,3);h.push(fname);}
+    }
+    scores[code]=Math.round(s*100)/100;hits[code]=h;
+  }
+  const ranked=Object.entries(scores).sort((a,b)=>b[1]-a[1]);
+  const main=ranked[0][1]>0?ranked[0][0]:'N';
+  const sub=(ranked.length>1&&ranked[1][1]>0&&ranked[1][1]>=ranked[0][1]*0.5)?ranked[1][0]:null;
+  const total=Object.values(scores).reduce((a,b)=>a+b,0)||1;
+  return {main,sub,scores,hits,conf:main!=='N'?Math.round(scores[main]/total*1000)/1000:0};
+}
+const FIT_ADVICE={
+  A:{good:'悬念钩子有效抓住了注意力，适合继续用提问/反差开场。',bad:'这个视频类型下悬念开场表现偏弱，可改为直接给结论或情绪切入。'},
+  B:{good:'清单/干货结构信息密度高，契合这类视频的实用预期。',bad:'清单式显得生硬，建议换成故事或情绪化表达。'},
+  C:{good:'叙事代入感强，和这类视频的调性合拍。',bad:'平铺叙事容易劝退，建议前两句先抛出钩子或冲突。'},
+  D:{good:'观点/反差自带讨论度，容易撬动评论与转发。',bad:'争议口吻可能不合这类视频氛围，建议语气放缓、走共鸣路线。'},
+  E:{good:'情绪/金句引发共鸣，适合这类视频的走心传播。',bad:'抒情偏软，建议加具体信息点或开头钩子增强吸引力。'},
+  F:{good:'互动号召利于拉评论，配合内容效果不错。',bad:'光喊关注/评论作用有限，先把内容钩子做扎实。'},
+  N:{good:'平实陈述也能跑，但缺少记忆点。',bad:'文案缺少钩子，建议补一句悬念、数字或情绪句。'}
+};
+function analyze(){
+  const text=document.getElementById('caption').value.trim();
+  const vt=sel.value;
+  if(!text){document.getElementById('result').innerHTML='<div class="empty">请先粘贴一段文案</div>';return;}
+  const r=classify(text);
+  const name=D.struct_names[r.main]||'平实陈述（未归并）';
+  const cell=(D.matrix[vt]||{})[r.main]||{};
+  const overall=D.overall[r.main]||{};
+  let fitCls='b-mid',fitText='表现平平',hasData=false,stat,src;
+  if(cell.enough){hasData=true;stat=cell;src='该视频类型 × 该结构（样本 '+cell.n+' 条）';}
+  else if(overall.n>=8){hasData=true;stat=overall;src='该结构整体表现（该组合样本不足，参考整体）';}
+  if(hasData){
+    const med=stat.median??1,hr=stat.hot_rate??0.3;
+    if(med>=1.25||hr>=0.40){fitCls='b-fit';fitText='比较适合';}
+    else if(med<=0.78||hr<=0.20){fitCls='b-bad';fitText='不太适合';}
+  } else {fitText='数据不足';}
+  const chips=[];
+  for(const c of [r.main,r.sub]) if(c&&c!=='N'&&r.hits[c]) r.hits[c].forEach(h=>chips.push(h));
+  const advice=(fitCls==='b-bad'?FIT_ADVICE[r.main].bad:FIT_ADVICE[r.main].good);
+  const rank=Object.keys(D.struct_names).map(c=>({c,s:(D.matrix[vt]||{})[c]||{}}))
+    .filter(x=>x.s.enough).sort((a,b)=>(b.s.median||0)-(a.s.median||0));
+  const maxMed=Math.max(1.3,...rank.map(x=>x.s.median||0));
+  let rankHtml=rank.length?rank.map(x=>{
+    const w=Math.max(4,(x.s.median||0)/maxMed*100);
+    const hl=x.c===r.main?'background:var(--blue-l);border-radius:4px':'';
+    return '<div class="bar-row" style="'+hl+'"><div>'+x.c+' '+D.struct_names[x.c]+'</div>'+
+      '<div class="bar-track"><div class="bar-fill" style="width:'+w+'%"></div></div>'+
+      '<div class="bar-val">'+(x.s.median).toFixed(2)+'× / '+Math.round(x.s.hot_rate*100)+'%</div></div>';
+  }).join(''):'<div class="note" style="border:none;padding:0">该视频类型暂无足够样本。</div>';
+  const medHtml=(stat&&stat.median!=null)?stat.median.toFixed(2)+'×':'—';
+  const hrHtml=(stat&&stat.hot_rate!=null)?Math.round(stat.hot_rate*100)+'%':'—';
+  const nHtml=stat?stat.n:'—';
+  document.getElementById('result').innerHTML=
+    '<div class="sec-title">判定结果</div>'+
+    '<div><span class="badge b-main">'+r.main+' · '+name+'</span>'+
+    (r.sub&&r.sub!=='N'?'<span class="badge b-sub">副类 '+r.sub+' · '+D.struct_names[r.sub]+'</span>':'')+
+    '<span class="badge '+fitCls+'">'+vt+'：'+fitText+'</span></div>'+
+    '<div class="chips" style="margin-top:10px">'+(chips.length?chips.map(h=>'<span>'+h+'</span>').join(''):'<span style="color:var(--mut)">未命中明显结构特征</span>')+'</div>'+
+    '<div class="sec-title">历史数据对照 · <span class="hint" style="font-weight:400">'+src+'</span></div>'+
+    '<div class="metric-row"><div class="metric"><div class="l">相对账号常态（中位）</div><div class="v">'+medHtml+'</div></div>'+
+    '<div class="metric"><div class="l">爆款率（前30%占比）</div><div class="v">'+hrHtml+'</div></div>'+
+    '<div class="metric"><div class="l">样本量</div><div class="v">'+nHtml+'</div></div></div>'+
+    '<div class="legend">1.00× = 该账号平时水平；>1.25× 偏强，<0.78× 偏弱</div>'+
+    '<div class="sec-title">这个视频类型下，各结构的表现排行</div>'+rankHtml+
+    '<div class="advice"><b>建议：</b>'+advice+'</div>'+
+    '<div class="note">说明：结构由可解释规则判定（置信度 '+(r.conf*100).toFixed(0)+'%）；适配结论来自真实数据的统计相关，非因果，且受选题/封面/剪辑/投流等共同影响。样本量小于 8 的组合不单独下结论。</div>';
+}
+</script></body></html>
